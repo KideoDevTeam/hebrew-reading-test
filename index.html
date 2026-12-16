@@ -223,17 +223,28 @@ function to16k(v, rate) {
   }
   return out;
 }
+// iPhones record very quietly: a quiet voice counts if it stands out from the room, and the whole sound is raised evenly.
+function louder(pcm) {
+  const size = 320, parts = [];
+  for (let i = 0; i + size <= pcm.length; i += size) { let sum = 0; for (let k = i; k < i + size; k++) sum += pcm[k] * pcm[k]; parts.push(Math.sqrt(sum / size)); }
+  parts.sort((a, b) => a - b);
+  const room = parts[Math.floor(parts.length * 0.1)] || 0, voice = parts[Math.floor(parts.length * 0.9)] || 0;
+  let top = 0; for (let i = 0; i < pcm.length; i++) top = Math.max(top, Math.abs(pcm[i]));
+  if (voice < 0.001 || (voice < 0.01 && voice < room * 5)) return false;
+  const gain = Math.min(30, 0.5 / top); if (gain > 1) for (let i = 0; i < pcm.length; i++) pcm[i] *= gain;
+  return true;
+}
 $("mic").onclick = () => {
   if (busy) return;
   ctx.resume(); // the phone may have paused it after a call or a locked screen
   if (recorder) { busy = true; $("mic").classList.remove("on"); const r = recorder; recorder = null; draw(); setTimeout(() => r.stop(), 500); return; } // a little silence, so the last sound is not cut
   const r = newRecorder((pcm) => {
-    let wav = null, seconds = 0, peak = 0;
-    if (pcm && pcm.length) { seconds = pcm.length / 16000; const loud = pcm.map(Math.abs).sort(); peak = loud[Math.floor(loud.length * 0.95)]; wav = wavOf(pcm); }
+    let wav = null, seconds = 0, heard = false;
+    if (pcm && pcm.length) { seconds = pcm.length / 16000; heard = louder(pcm); wav = wavOf(pcm); }
     busy = false; draw();
     if (!wav) return say("msg", "broken");
     if (seconds < 1.2) return say("msg", "short");
-    if (peak < 0.015) return say("msg", "quiet");
+    if (!heard) return say("msg", "quiet");
     items[at].wav = wav; items[at].seconds = +seconds.toFixed(2);
     URL.revokeObjectURL($("play").src); $("play").src = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
     say("msg"); $("play").hidden = $("after").hidden = false; $("mic").hidden = true; draw();
