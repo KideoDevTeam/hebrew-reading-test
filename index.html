@@ -22,6 +22,7 @@ button:disabled{opacity:.45;cursor:default}
 .small{min-height:44px;padding:6px 12px}.langs{display:flex;gap:6px;margin-inline-start:auto}.langs .on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--main);width:0}
+.sent{display:flex;align-items:center;gap:12px}.sent[hidden]{display:none}.sent .bar{flex:1;height:14px;border-radius:7px}.sent .bar i{border-radius:7px;transition:width .5s}.sent b{min-width:52px;text-align:end;font-variant-numeric:tabular-nums}
 .he{flex:1;display:grid;place-content:center;text-align:center;direction:rtl;font:clamp(34px,9vw,52px)/1.75 "Times New Roman",David,serif;padding:12px 0}
 .he mark{background:var(--mark);color:inherit;border-radius:8px;padding:0 6px}
 .mic{width:100%;min-height:76px;font-size:20px;font-weight:700}
@@ -57,47 +58,49 @@ label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:
   <audio id="play" controls hidden></audio>
   <button class="go mic" id="mic"></button>
   <div class="two" id="after" hidden><button id="again" data-t="again"></button><button class="go" id="next" data-t="next"></button></div>
+  <button id="enough" data-t="enough" hidden></button>
 </section>
 
 <section id="end" hidden>
   <h1 data-t="doneTitle"></h1>
   <p id="doneText"></p>
+  <div class="sent" id="sent" hidden><div class="bar"><i id="sentBar"></i></div><b id="sentPct" dir="ltr"></b></div>
   <p class="msg" id="endMsg" role="alert"></p>
   <button class="go" id="retry" data-t="retry" hidden></button>
   <button class="go" id="person" data-t="person"></button>
-  <button id="more" data-t="more"></button>
+  <button id="more"></button>
   <div id="byHand"><button class="go" id="share" data-t="share"></button><button id="save" data-t="save"></button><p class="soft" id="fileName" dir="ltr"></p></div>
 </section>
 </main>
 <script>
 {
 const T = {
-  en: { title: "Hebrew reading test", intro: "We are checking who hears Hebrew reading best. You record 12 short sentences. It takes about 4 minutes.",
+  en: { title: "Hebrew reading test", intro: "We are checking who hears Hebrew reading best. You record 12 short sentences. It takes about 4 minutes, and you can stop whenever you want.",
     rule1: "Read exactly what is written, in your normal voice.", rule2: "Some sentences have a strange or wrong word. That is on purpose: read it as it is.", rule3: "Sit in a quiet place. If you slip, record the sentence again.", rule4: "If a child is reading, let them read alone, without correcting.",
     name: "Nickname (optional)", mother: "Mother tongue", age: "Who is reading?", child: "A child", adult: "An adult", arabic: "Arabic", hebrew: "Hebrew", otherLang: "Another language",
     notice: "The recordings are only for this test and are checked by Google, Microsoft and Langcraft. Children record with their parents' permission. To have a recording deleted, tell us.", begin: "Start", need: "Choose the mother tongue and who is reading.",
     noMic: "The microphone is not working. Allow it for this page in the browser settings, and use Chrome or Safari.", item: (a, b) => `Sentence ${a} of ${b}`, hint: "Read the sentence as it is written", hintMark: "Read it as it is written, and watch the marked word",
     rec: "Record", stop: "Done", wait: "One second...", again: "Record again", next: "Next", broken: "This browser could not save the sound. Try Chrome or Safari, or another device.", short: "The recording is too short. Try again.", quiet: "The voice is too quiet. Move closer to the microphone and try again.",
     doneTitle: "All done, thank you!", doneText: "Does someone else want to read? Press Another person. When everyone is done, send the file once to the person who gave you the link. Do not close the page before you send it.",
-    doneAuto: "Does someone else want to read? Press Another person.", sending: "Sending the recordings. Do not close the page...", arrived: "The recordings arrived. There is nothing else to do.", failed: "The recordings did not arrive. Check the internet and try again, or send the file yourself.", retry: "Try again",
+    doneAuto: "Does someone else want to read? Press Another person.", sending: (a, b) => `Sending: ${a} of ${b} sentences. Do not close the page.`, enough: "Enough, send what I read", goOn: "Continue reading", arrived: "The recordings arrived. There is nothing else to do.", failed: "The recordings did not arrive. Check the internet and try again, or send the file yourself.", retry: "Try again",
     person: "Another person", more: "12 more sentences", share: "Send the file", save: "Save the file on this device", saved: "The file is saved. Send it to the person who gave you the link.", noShare: "Direct sending does not work here. Save the file, then send it." },
-  ar: { title: "اختبار القراءة بالعبري", intro: "بدنا نفحص مين بيسمع القراءة بالعبري أحسن. بتسجّل 12 جملة قصيرة، وبتاخذ حوالي 4 دقايق.",
+  ar: { title: "اختبار القراءة بالعبري", intro: "بدنا نفحص مين بيسمع القراءة بالعبري أحسن. بتسجّل 12 جملة قصيرة، وبتاخذ حوالي 4 دقايق. بتقدر توقف وقت ما بدك.",
     rule1: "اقرأ اللي مكتوب قدامك بالزبط، بصوتك العادي.", rule2: "بعض الجمل فيها كلمة غريبة أو غلط. هذا مقصود، اقرأها زي ما هي.", rule3: "اقعد بمكان هادي. إذا غلطت، سجّل الجملة من جديد.", rule4: "إذا بيقرأ ولد، خلّيه يقرأ لحاله بدون ما تصحّحله.",
     name: "لقب (مش لازم)", mother: "اللغة الأم", age: "مين بيقرأ؟", child: "ولد أو بنت", adult: "شخص كبير", arabic: "عربي", hebrew: "عبري", otherLang: "لغة ثانية",
     notice: "التسجيلات للاختبار بس، وبتنفحص عند Google وMicrosoft وLangcraft. الأولاد بيسجّلوا بموافقة أهلهم. إذا بدك نمسحها، احكيلنا.", begin: "ابدأ", need: "اختار اللغة ومين بيقرأ.",
     noMic: "المايكروفون مش شغال. اسمح للصفحة تستعمله من إعدادات المتصفح، وافتحها بـ Chrome أو Safari.", item: (a, b) => `جملة ${a} من ${b}`, hint: "اقرأ الجملة زي ما هي مكتوبة", hintMark: "اقرأ زي ما هو مكتوب، وانتبه للكلمة المعلّمة",
     rec: "سجّل", stop: "خلصت", wait: "ثانية...", again: "سجّل من جديد", next: "التالي", broken: "الصوت ما انحفظ على هذا المتصفح. جرّب Chrome أو Safari، أو جهاز ثاني.", short: "التسجيل قصير كثير. جرّب كمان مرة.", quiet: "الصوت واطي كثير. قرّب من المايكروفون وجرّب كمان مرة.",
     doneTitle: "خلصنا، شكراً!", doneText: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني. لما تخلصوا كلكم، ابعت الملف مرة وحدة للشخص اللي بعتلك الرابط. لا تسكّر الصفحة قبل ما تبعته.",
-    doneAuto: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني.", sending: "التسجيلات عم تنبعت. لا تسكّر الصفحة...", arrived: "وصلت التسجيلات. ما في إشي ثاني لازم تعمله.", failed: "التسجيلات ما وصلت. افحص الإنترنت وجرّب كمان مرة، أو ابعت الملف بإيدك.", retry: "جرّب كمان مرة",
+    doneAuto: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني.", sending: (a, b) => `عم نبعت: ${a} من ${b} جملة. لا تسكّر الصفحة.`, enough: "بيكفي، ابعت اللي قرأته", goOn: "كمّل القراءة", arrived: "وصلت التسجيلات. ما في إشي ثاني لازم تعمله.", failed: "التسجيلات ما وصلت. افحص الإنترنت وجرّب كمان مرة، أو ابعت الملف بإيدك.", retry: "جرّب كمان مرة",
     person: "شخص ثاني", more: "كمّل 12 جملة كمان", share: "ابعت الملف", save: "نزّل الملف على الجهاز", saved: "نزل الملف. ابعته للشخص اللي بعتلك الرابط.", noShare: "هون ما بينفع الإرسال المباشر. نزّل الملف وابعته." },
-  he: { title: "מבחן קריאה בעברית", intro: "אנחנו בודקים מי שומע קריאה בעברית הכי טוב. מקליטים 12 משפטים קצרים, בערך 4 דקות.",
+  he: { title: "מבחן קריאה בעברית", intro: "אנחנו בודקים מי שומע קריאה בעברית הכי טוב. מקליטים 12 משפטים קצרים, בערך 4 דקות. אפשר לעצור בכל רגע.",
     rule1: "קראו בדיוק את מה שכתוב, בקול הרגיל שלכם.", rule2: "בחלק מהמשפטים יש מילה מוזרה או שגויה. זה בכוונה, קראו אותה כמו שהיא.", rule3: "שבו במקום שקט. טעיתם? הקליטו את המשפט שוב.", rule4: "אם ילד או ילדה קוראים, תנו להם לקרוא לבד בלי לתקן.",
     name: "כינוי (לא חובה)", mother: "שפת אם", age: "מי קורא?", child: "ילד או ילדה", adult: "מבוגר", arabic: "ערבית", hebrew: "עברית", otherLang: "שפה אחרת",
     notice: "ההקלטות למבחן בלבד, ונבדקות אצל Google, Microsoft ו-Langcraft. ילדים מקליטים באישור ההורים. רוצים שנמחק? כתבו לנו.", begin: "התחלה", need: "בחרו שפה ומי קורא.",
     noMic: "המיקרופון לא פועל. אשרו לדף להשתמש בו בהגדרות הדפדפן, ופתחו אותו ב-Chrome או ב-Safari.", item: (a, b) => `משפט ${a} מתוך ${b}`, hint: "קראו את המשפט כמו שהוא כתוב", hintMark: "קראו כמו שכתוב, ושימו לב למילה המסומנת",
     rec: "הקלטה", stop: "סיימתי", wait: "רגע...", again: "להקליט שוב", next: "הבא", broken: "ההקלטה לא נשמרה בדפדפן הזה. נסו Chrome או Safari, או מכשיר אחר.", short: "ההקלטה קצרה מדי. נסו שוב.", quiet: "הקול חלש מדי. התקרבו למיקרופון ונסו שוב.",
     doneTitle: "סיימנו, תודה!", doneText: "עוד מישהו רוצה לקרוא? לחצו על אדם נוסף. כשכולם סיימו, שלחו את הקובץ פעם אחת למי ששלח לכם את הקישור. אל תסגרו את הדף לפני השליחה.",
-    doneAuto: "עוד מישהו רוצה לקרוא? לחצו על אדם נוסף.", sending: "ההקלטות נשלחות. אל תסגרו את הדף...", arrived: "ההקלטות הגיעו. אין צורך לעשות דבר נוסף.", failed: "ההקלטות לא הגיעו. בדקו את האינטרנט ונסו שוב, או שלחו את הקובץ בעצמכם.", retry: "לנסות שוב",
+    doneAuto: "עוד מישהו רוצה לקרוא? לחצו על אדם נוסף.", sending: (a, b) => `נשלחו ${a} מתוך ${b} משפטים. אל תסגרו את הדף.`, enough: "מספיק, לשלוח מה שקראתי", goOn: "להמשיך לקרוא", arrived: "ההקלטות הגיעו. אין צורך לעשות דבר נוסף.", failed: "ההקלטות לא הגיעו. בדקו את האינטרנט ונסו שוב, או שלחו את הקובץ בעצמכם.", retry: "לנסות שוב",
     person: "אדם נוסף", more: "עוד 12 משפטים", share: "שליחת הקובץ", save: "הורדת הקובץ למכשיר", saved: "הקובץ ירד. שלחו אותו למי ששלח לכם את הקישור.", noShare: "אי אפשר לשלוח מכאן ישירות. הורידו את הקובץ ושלחו אותו." },
 };
 // Each sentence, and how it is shown in sets A, B, C. n = other vowels, w = another word, s = word left out, r = word twice, "" = as it is.
@@ -138,10 +141,13 @@ function draw() {
   for (const e of document.querySelectorAll("[data-t]")) e.textContent = t[e.dataset.t];
   const o = $("mother").options; o[1].textContent = t.arabic; o[2].textContent = t.hebrew; o[3].textContent = t.otherLang;
   const g = $("age").options; g[1].textContent = t.child; g[2].textContent = t.adult;
-  $("doneText").textContent = UPLOAD ? t.doneAuto : t.doneText; $("endMsg").textContent = t[state] || ""; $("endMsg").style.color = ["arrived", "saved", "sending"].includes(state) ? "inherit" : "";
+  $("doneText").textContent = UPLOAD ? t.doneAuto : t.doneText; const [went, all] = progress(), pct = `${all ? Math.round((100 * went) / all) : 100}%`;
+  $("sent").hidden = !["sending", "failed"].includes(state) && !(state === "arrived" && all); $("sentBar").style.width = $("sentPct").textContent = pct;
+  $("more").textContent = at < items.length ? t.goOn : t.more; $("endMsg").textContent = state === "sending" ? t.sending(went, all) : t[state] || ""; $("endMsg").style.color = ["arrived", "saved", "sending"].includes(state) ? "inherit" : "";
   if (!$("read").hidden) {
     const x = items[at];
-    $("where").textContent = t.item(at + 1, items.length); $("bar").style.width = `${(100 * at) / items.length}%`;
+    const before = 12 * (round - 1), total = 12 * round; // the count goes on: 13 of 24
+    $("where").textContent = t.item(before + at + 1, total); $("bar").style.width = `${(100 * (before + at)) / total}%`; $("enough").hidden = !!recorder || busy || (round === 1 && !items.some((i) => i.seconds));
     $("hint").textContent = x.shown.some((s) => s.on) ? t.hintMark : t.hint;
     const line = document.createElement("div");
     x.shown.forEach((s, i) => { const e = document.createElement(s.on ? "mark" : "span"); e.textContent = s.w; line.append(i ? " " : "", e); });
@@ -176,7 +182,7 @@ function openItem() { $("play").hidden = $("after").hidden = true; $("mic").hidd
 const type = () => ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((x) => MediaRecorder.isTypeSupported(x));
 $("mic").onclick = () => {
   if (busy) return;
-  if (recorder) { busy = true; $("mic").classList.remove("on"); const r = recorder; recorder = null; draw(); setTimeout(() => r.stop(), 250); return; } // a little silence, so the last sound is not cut
+  if (recorder) { busy = true; $("mic").classList.remove("on"); const r = recorder; recorder = null; draw(); setTimeout(() => r.stop(), 500); return; } // a little silence, so the last sound is not cut
   const bits = [], r = new MediaRecorder(stream, { mimeType: type(), audioBitsPerSecond: 128000 });
   r.ondataavailable = (e) => bits.push(e.data);
   r.onstop = async () => {
@@ -192,23 +198,30 @@ $("mic").onclick = () => {
     if (peak < 0.015) return say("msg", "quiet");
     items[at].wav = wav; items[at].seconds = +seconds.toFixed(2);
     URL.revokeObjectURL($("play").src); $("play").src = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
-    say("msg"); $("play").hidden = $("after").hidden = false; $("mic").hidden = true;
+    say("msg"); $("play").hidden = $("after").hidden = false; $("mic").hidden = true; draw();
   };
   recorder = r; r.start(); $("mic").classList.add("on"); say("msg"); draw();
 };
-$("again").onclick = openItem;
-$("next").onclick = () => {
-  $("play").pause(); if (++at < items.length) return openItem();
-  records.push({ v: 2, id, person, round, set, name: $("name").value.trim(), mother: $("mother").value, age: $("age").value, at: new Date().toISOString(), device: navigator.userAgent, items: items.map(({ n, text, said, kind, word, seconds, wav }) => ({ n, text, said, kind, word, seconds, wav: base64(wav) })) });
-  items = []; made = null; state = ""; $("more").hidden = round >= 3; $("fileName").textContent = fileName(); $("byHand").hidden = !!UPLOAD; $("retry").hidden = true; show("end"); if (UPLOAD) upload();
-};
-$("more").onclick = async () => { if (!(await openMic())) return tell("noMic"); newRound(true); openItem(); };
+$("again").onclick = () => { items[at].wav = null; items[at].seconds = 0; openItem(); };
+$("next").onclick = () => { $("play").pause(); if (++at < items.length) openItem(); else finish(); };
+$("enough").onclick = () => { $("play").pause(); if (items[at].wav) at++; finish(); };
+// Three sentences per file, so the bar can move and a retry sends only what is missing. "part" is the round they belong to.
+function finish() {
+  const read = items.filter((x) => x.wav);
+  for (let i = 0; i < read.length; i += 3) records.push({ v: 3, id: newId(), part: id, person, round, set, name: $("name").value.trim(), mother: $("mother").value, age: $("age").value, at: new Date().toISOString(), device: navigator.userAgent, items: read.slice(i, i + 3).map(({ n, text, said, kind, word, seconds, wav }) => ({ n, text, said, kind, word, seconds, wav: base64(wav) })) });
+  for (const x of read) x.wav = null;
+  made = null; state = ""; $("more").hidden = at >= items.length && round >= 3; $("fileName").textContent = records.length ? fileName() : ""; $("byHand").hidden = !!UPLOAD; $("retry").hidden = true; show("end"); if (UPLOAD) upload();
+}
+$("more").onclick = async () => { if (!(await openMic())) return tell("noMic"); if (at >= items.length) newRound(true); openItem(); };
 $("person").onclick = () => { $("name").value = $("age").value = ""; say("startMsg"); show("start"); };
-let uploading = false;
+let uploading = false, earlier = 0; // sentences that had arrived before this sending
+const count = (list) => list.reduce((n, x) => n + x.items.length, 0);
+function progress() { return [count(records.filter((x) => x.sent)) - earlier, count(records) - earlier]; }
 async function upload() {
-  if (uploading) return; // the running loop also takes what was added meanwhile
+  if (uploading) { state = "sending"; return draw(); } // the running loop also takes what was added meanwhile
+  if (state !== "failed") earlier = count(records.filter((x) => x.sent));
   uploading = true; state = "sending"; $("retry").hidden = true; draw();
-  try { for (let x; (x = records.find((y) => !y.sent)); x.sent = true) { const a = await fetch(UPLOAD, { method: "POST", body: JSON.stringify(x) }); if ((await a.text()).trim() !== "ok") throw new Error("not saved"); } state = "arrived"; $("byHand").hidden = true; }
+  try { for (let x; (x = records.find((y) => !y.sent)); ) { const a = await fetch(UPLOAD, { method: "POST", body: JSON.stringify(x) }); if ((await a.text()).trim() !== "ok") throw new Error("not saved"); x.sent = true; draw(); } state = "arrived"; $("byHand").hidden = true; }
   catch (e) { console.error(e); state = "failed"; $("retry").hidden = $("byHand").hidden = false; }
   uploading = false; draw();
 }
