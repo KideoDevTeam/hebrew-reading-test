@@ -21,7 +21,6 @@ button:disabled{opacity:.45;cursor:default}
 .go{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}
 .small{min-height:44px;padding:6px 14px}
 label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
-label.ok{display:flex;gap:12px;align-items:flex-start}label.ok input{width:24px;height:24px;margin-top:2px;flex:none}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--main);width:0}
 .he{flex:1;display:grid;place-content:center;text-align:center;direction:rtl;font:clamp(34px,9vw,52px)/1.75 "Times New Roman",David,serif;padding:12px 0}
 .he mark{background:var(--mark);color:inherit;border-radius:8px;padding:0 6px}
@@ -29,6 +28,7 @@ label.ok{display:flex;gap:12px;align-items:flex-start}label.ok input{width:24px;
 .mic.on{background:var(--rec);border-color:var(--rec);color:var(--on)}
 .level{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.level i{display:block;height:100%;width:0;background:var(--rec)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}audio{width:100%}
+#byHand{display:grid;gap:16px;border-top:1px solid var(--line);padding-top:16px}#byHand[hidden]{display:none}
 .msg{min-height:27px;font-weight:600;color:var(--rec)}
 </style>
 </head>
@@ -39,10 +39,11 @@ label.ok{display:flex;gap:12px;align-items:flex-start}label.ok input{width:24px;
 <section id="start">
   <h1 data-t="title"></h1>
   <p data-t="intro"></p>
-  <ul><li data-t="rule1"></li><li data-t="rule2"></li><li data-t="rule3"></li></ul>
+  <ul><li data-t="rule1"></li><li data-t="rule2"></li><li data-t="rule3"></li><li data-t="rule4"></li></ul>
   <label class="f"><span data-t="name"></span><input type="text" id="name" maxlength="30" autocomplete="off"></label>
   <label class="f"><span data-t="mother"></span><select id="mother"><option value=""></option><option value="arabic"></option><option value="hebrew"></option><option value="other"></option></select></label>
-  <label class="ok"><input type="checkbox" id="agree"><span data-t="agree"></span></label>
+  <label class="f"><span data-t="age"></span><select id="age"><option value=""></option><option value="child"></option><option value="adult"></option></select></label>
+  <p class="soft" data-t="notice"></p>
   <p class="msg" id="startMsg" role="alert"></p>
   <button class="go" id="begin" data-t="begin"></button>
 </section>
@@ -60,30 +61,35 @@ label.ok{display:flex;gap:12px;align-items:flex-start}label.ok input{width:24px;
 
 <section id="end" hidden>
   <h1 data-t="doneTitle"></h1>
-  <p data-t="doneText"></p>
-  <button class="go" id="share" data-t="share"></button>
-  <button id="save" data-t="save"></button>
-  <p class="soft" id="fileName" dir="ltr"></p>
+  <p id="doneText"></p>
   <p class="msg" id="endMsg" role="alert"></p>
+  <button class="go" id="retry" data-t="retry" hidden></button>
+  <button class="go" id="person" data-t="person"></button>
+  <button id="more" data-t="more"></button>
+  <div id="byHand"><button class="go" id="share" data-t="share"></button><button id="save" data-t="save"></button><p class="soft" id="fileName" dir="ltr"></p></div>
 </section>
 </main>
 <script>
 {
 const T = {
   ar: { other: "עברית", title: "اختبار القراءة بالعبري", intro: "بدنا نفحص مين بيسمع القراءة بالعبري أحسن. بتسجّل 12 جملة قصيرة، وبتاخذ حوالي 4 دقايق.",
-    rule1: "اقرأ اللي مكتوب قدامك بالزبط، بصوتك العادي.", rule2: "بعض الجمل فيها كلمة غريبة أو غلط. هذا مقصود، اقرأها زي ما هي.", rule3: "اقعد بمكان هادي. إذا غلطت، سجّل الجملة من جديد.",
-    name: "اسمك أو أي لقب", mother: "لغتك الأم", arabic: "عربي", hebrew: "عبري", otherLang: "لغة ثانية",
-    agree: "عمري 18 أو أكثر، وموافق إن تسجيلاتي تنبعت لـ Google وMicrosoft وLangcraft عشان الاختبار. بقدر أطلب تنمسح.", begin: "ابدأ", need: "عبّي الاسم واللغة، ووافق تحت.",
+    rule1: "اقرأ اللي مكتوب قدامك بالزبط، بصوتك العادي.", rule2: "بعض الجمل فيها كلمة غريبة أو غلط. هذا مقصود، اقرأها زي ما هي.", rule3: "اقعد بمكان هادي. إذا غلطت، سجّل الجملة من جديد.", rule4: "إذا بيقرأ ولد، خلّيه يقرأ لحاله بدون ما تصحّحله.",
+    name: "لقب (مش لازم)", mother: "اللغة الأم", age: "مين بيقرأ؟", child: "ولد أو بنت", adult: "شخص كبير", arabic: "عربي", hebrew: "عبري", otherLang: "لغة ثانية",
+    notice: "التسجيلات للاختبار بس، وبتنفحص عند Google وMicrosoft وLangcraft. الأولاد بيسجّلوا بموافقة أهلهم. إذا بدك نمسحها، احكيلنا.", begin: "ابدأ", need: "اختار اللغة ومين بيقرأ.",
     noMic: "المايكروفون مش شغال. اسمح للصفحة تستعمله من إعدادات المتصفح، وافتحها بـ Chrome أو Safari.", item: (a, b) => `جملة ${a} من ${b}`, hint: "اقرأ الجملة زي ما هي مكتوبة", hintMark: "اقرأ زي ما هو مكتوب، وانتبه للكلمة المعلّمة",
     rec: "سجّل", stop: "خلصت", wait: "ثانية...", again: "سجّل من جديد", next: "التالي", broken: "الصوت ما انحفظ على هذا المتصفح. جرّب Chrome أو Safari، أو جهاز ثاني.", short: "التسجيل قصير كثير. جرّب كمان مرة.", quiet: "الصوت واطي كثير. قرّب من المايكروفون وجرّب كمان مرة.",
-    doneTitle: "خلصنا، شكراً!", doneText: "ضايل خطوة وحدة: ابعت الملف للشخص اللي بعتلك الرابط. لا تسكّر الصفحة قبل ما تبعته.", share: "ابعت الملف", save: "نزّل الملف على الجهاز", saved: "نزل الملف. ابعته للشخص اللي بعتلك الرابط.", noShare: "هون ما بينفع الإرسال المباشر. نزّل الملف وابعته." },
+    doneTitle: "خلصنا، شكراً!", doneText: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني. لما تخلصوا كلكم، ابعت الملف مرة وحدة للشخص اللي بعتلك الرابط. لا تسكّر الصفحة قبل ما تبعته.",
+    doneAuto: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني.", sending: "التسجيلات عم تنبعت. لا تسكّر الصفحة...", arrived: "وصلت التسجيلات. ما في إشي ثاني لازم تعمله.", failed: "التسجيلات ما وصلت. افحص الإنترنت وجرّب كمان مرة، أو ابعت الملف بإيدك.", retry: "جرّب كمان مرة",
+    person: "شخص ثاني", more: "كمّل 12 جملة كمان", share: "ابعت الملف", save: "نزّل الملف على الجهاز", saved: "نزل الملف. ابعته للشخص اللي بعتلك الرابط.", noShare: "هون ما بينفع الإرسال المباشر. نزّل الملف وابعته." },
   he: { other: "عربي", title: "מבחן קריאה בעברית", intro: "אנחנו בודקים מי שומע קריאה בעברית הכי טוב. מקליטים 12 משפטים קצרים, בערך 4 דקות.",
-    rule1: "קראו בדיוק את מה שכתוב, בקול הרגיל שלכם.", rule2: "בחלק מהמשפטים יש מילה מוזרה או שגויה. זה בכוונה, קראו אותה כמו שהיא.", rule3: "שבו במקום שקט. טעיתם? הקליטו את המשפט שוב.",
-    name: "שם או כינוי", mother: "שפת אם", arabic: "ערבית", hebrew: "עברית", otherLang: "שפה אחרת",
-    agree: "אני בן/בת 18 ומעלה, ומסכים/ה שההקלטות שלי יישלחו ל-Google, Microsoft ו-Langcraft לצורך המבחן. אפשר לבקש למחוק אותן.", begin: "התחלה", need: "מלאו שם ושפה, וסמנו את ההסכמה.",
+    rule1: "קראו בדיוק את מה שכתוב, בקול הרגיל שלכם.", rule2: "בחלק מהמשפטים יש מילה מוזרה או שגויה. זה בכוונה, קראו אותה כמו שהיא.", rule3: "שבו במקום שקט. טעיתם? הקליטו את המשפט שוב.", rule4: "אם ילד או ילדה קוראים, תנו להם לקרוא לבד בלי לתקן.",
+    name: "כינוי (לא חובה)", mother: "שפת אם", age: "מי קורא?", child: "ילד או ילדה", adult: "מבוגר", arabic: "ערבית", hebrew: "עברית", otherLang: "שפה אחרת",
+    notice: "ההקלטות למבחן בלבד, ונבדקות אצל Google, Microsoft ו-Langcraft. ילדים מקליטים באישור ההורים. רוצים שנמחק? כתבו לנו.", begin: "התחלה", need: "בחרו שפה ומי קורא.",
     noMic: "המיקרופון לא פועל. אשרו לדף להשתמש בו בהגדרות הדפדפן, ופתחו אותו ב-Chrome או ב-Safari.", item: (a, b) => `משפט ${a} מתוך ${b}`, hint: "קראו את המשפט כמו שהוא כתוב", hintMark: "קראו כמו שכתוב, ושימו לב למילה המסומנת",
     rec: "הקלטה", stop: "סיימתי", wait: "רגע...", again: "להקליט שוב", next: "הבא", broken: "ההקלטה לא נשמרה בדפדפן הזה. נסו Chrome או Safari, או מכשיר אחר.", short: "ההקלטה קצרה מדי. נסו שוב.", quiet: "הקול חלש מדי. התקרבו למיקרופון ונסו שוב.",
-    doneTitle: "סיימנו, תודה!", doneText: "נשאר צעד אחד: שלחו את הקובץ למי ששלח לכם את הקישור. אל תסגרו את הדף לפני השליחה.", share: "שליחת הקובץ", save: "הורדת הקובץ למכשיר", saved: "הקובץ ירד. שלחו אותו למי ששלח לכם את הקישור.", noShare: "אי אפשר לשלוח מכאן ישירות. הורידו את הקובץ ושלחו אותו." },
+    doneTitle: "סיימנו, תודה!", doneText: "עוד מישהו רוצה לקרוא? לחצו על אדם נוסף. כשכולם סיימו, שלחו את הקובץ פעם אחת למי ששלח לכם את הקישור. אל תסגרו את הדף לפני השליחה.",
+    doneAuto: "עוד מישהו רוצה לקרוא? לחצו על אדם נוסף.", sending: "ההקלטות נשלחות. אל תסגרו את הדף...", arrived: "ההקלטות הגיעו. אין צורך לעשות דבר נוסף.", failed: "ההקלטות לא הגיעו. בדקו את האינטרנט ונסו שוב, או שלחו את הקובץ בעצמכם.", retry: "לנסות שוב",
+    person: "אדם נוסף", more: "עוד 12 משפטים", share: "שליחת הקובץ", save: "הורדת הקובץ למכשיר", saved: "הקובץ ירד. שלחו אותו למי ששלח לכם את הקישור.", noShare: "אי אפשר לשלוח מכאן ישירות. הורידו את הקובץ ושלחו אותו." },
 };
 // Each sentence, and how it is shown in sets A, B, C. n = other vowels, w = another word, s = word left out, r = word twice, "" = as it is.
 const S = [
@@ -100,21 +106,28 @@ const S = [
   ["רוֹנִי שָׁאַל שְׁאֵלָה קָשָׁה בַּשִּׁעוּר הַיּוֹם.", "", ["r", 2], ["n", 4, "קָשֶׁה"]],
   ["אחרי הצהריים שיחקנו כדורגל עם החברים בפארק.", ["w", 4, "כדורסל"], "", ["r", 3]],
 ];
-const $ = (id) => document.getElementById(id);
-let lang = "ar", at = 0, ctx, stream, recorder, busy = false, sent = false;
-const asked = location.hash.slice(1).toUpperCase(), set = "ABC".includes(asked) && asked.length === 1 ? asked : "ABC"[Math.floor(Math.random() * 3)];
-const id = Array.from(crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, "0")).join("");
-const items = S.map(([text, ...ways], i) => {
-  const way = ways["ABC".indexOf(set)], words = text.split(" "), [kind, n, said] = way || [""];
-  const shown = words.flatMap((w, k) => k + 1 !== n ? [{ w }] : kind === "s" ? [] : kind === "r" ? [{ w, on: 1 }, { w, on: 1 }] : [{ w: said, on: 1 }]);
-  return { n: i + 1, text, kind, word: n || 0, said: shown.map((x) => x.w).join(" "), shown, marks: { wrong: "nw".includes(kind) && kind ? [n] : [], weak: [], skipped: kind === "s" ? [n] : [] } };
-});
+const UPLOAD = ""; // address of team_upload.gs once it is deployed; empty = people send the file themselves
+const $ = (id) => document.getElementById(id), newId = () => Array.from(crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, "0")).join("");
+let lang = "ar", at = 0, ctx, stream, recorder, busy = false, items = [], set, id, person, round, turn = 0, state = "";
+const records = [], asked = location.hash.slice(1).toUpperCase(), first = asked.length === 1 && "ABC".includes(asked) ? "ABC".indexOf(asked) : Math.floor(Math.random() * 3);
+// Every round shows the next set, so one person's three rounds are all different.
+function newRound(samePerson) {
+  round = samePerson ? round + 1 : 1; id = newId(); if (!samePerson) person = id;
+  set = "ABC"[(first + turn++) % 3]; at = 0;
+  items = S.map(([text, ...ways], i) => {
+    const way = ways["ABC".indexOf(set)], words = text.split(" "), [kind, n, said] = way || [""];
+    const shown = words.flatMap((w, k) => k + 1 !== n ? [{ w }] : kind === "s" ? [] : kind === "r" ? [{ w, on: 1 }, { w, on: 1 }] : [{ w: said, on: 1 }]);
+    return { n: i + 1, text, kind, word: n || 0, said: shown.map((x) => x.w).join(" "), shown };
+  });
+}
 
 function draw() {
   const t = T[lang];
   document.documentElement.lang = lang; document.title = t.title; $("lang").textContent = t.other; $("lang").lang = lang === "ar" ? "he" : "ar";
   for (const e of document.querySelectorAll("[data-t]")) e.textContent = t[e.dataset.t];
   const o = $("mother").options; o[1].textContent = t.arabic; o[2].textContent = t.hebrew; o[3].textContent = t.otherLang;
+  const g = $("age").options; g[1].textContent = t.child; g[2].textContent = t.adult;
+  $("doneText").textContent = UPLOAD ? t.doneAuto : t.doneText; $("endMsg").textContent = t[state] || ""; $("endMsg").style.color = ["arrived", "saved", "sending"].includes(state) ? "inherit" : "";
   if (!$("read").hidden) {
     const x = items[at];
     $("where").textContent = t.item(at + 1, items.length); $("bar").style.width = `${(100 * at) / items.length}%`;
@@ -129,16 +142,23 @@ $("lang").onclick = () => { lang = lang === "ar" ? "he" : "ar"; draw(); };
 const show = (name) => { for (const s of ["start", "read", "end"]) $(s).hidden = s !== name; draw(); scrollTo(0, 0); };
 const say = (where, key) => { $(where).textContent = key ? T[lang][key] : ""; };
 
-$("begin").onclick = async () => {
-  if (!$("name").value.trim() || !$("mother").value || !$("agree").checked) return say("startMsg", "need");
+// The microphone stays open between people; it is asked for again only if the phone closed it.
+let meterTimer;
+async function openMic() {
+  if (stream?.getTracks()[0].readyState === "live") { await ctx.resume(); return true; }
   try {
     // The phone's noise filter can swallow quiet sounds, so it stays off.
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
-    ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
     const meter = ctx.createAnalyser(), v = new Uint8Array(meter.fftSize); ctx.createMediaStreamSource(stream).connect(meter);
-    setInterval(() => { meter.getByteTimeDomainData(v); $("level").style.width = recorder ? `${Math.min(100, Math.max(...v.map((x) => Math.abs(x - 128))) * 1.6)}%` : "0"; }, 80);
-  } catch { return say("startMsg", "noMic"); }
-  say("startMsg"); openItem();
+    clearInterval(meterTimer); meterTimer = setInterval(() => { meter.getByteTimeDomainData(v); $("level").style.width = recorder ? `${Math.min(100, Math.max(...v.map((x) => Math.abs(x - 128))) * 1.6)}%` : "0"; }, 80);
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+$("begin").onclick = async () => {
+  if (!$("mother").value || !$("age").value) return say("startMsg", "need");
+  if (!(await openMic())) return say("startMsg", "noMic");
+  say("startMsg"); newRound(false); openItem();
 };
 
 function openItem() { $("play").hidden = $("after").hidden = true; $("mic").hidden = false; say("msg"); show("read"); }
@@ -166,7 +186,22 @@ $("mic").onclick = () => {
   recorder = r; r.start(); $("mic").classList.add("on"); say("msg"); draw();
 };
 $("again").onclick = openItem;
-$("next").onclick = () => { $("play").pause(); if (++at < items.length) return openItem(); at = items.length - 1; stream.getTracks().forEach((t) => t.stop()); $("fileName").textContent = fileName(); show("end"); };
+$("next").onclick = () => {
+  $("play").pause(); if (++at < items.length) return openItem();
+  records.push({ v: 2, id, person, round, set, name: $("name").value.trim(), mother: $("mother").value, age: $("age").value, at: new Date().toISOString(), device: navigator.userAgent, items: items.map(({ n, text, said, kind, word, seconds, wav }) => ({ n, text, said, kind, word, seconds, wav: base64(wav) })) });
+  items = []; made = null; state = ""; $("more").hidden = round >= 3; $("fileName").textContent = fileName(); $("byHand").hidden = !!UPLOAD; $("retry").hidden = true; show("end"); if (UPLOAD) upload();
+};
+$("more").onclick = async () => { if (!(await openMic())) return tell("noMic"); newRound(true); openItem(); };
+$("person").onclick = () => { $("name").value = $("age").value = ""; say("startMsg"); show("start"); };
+let uploading = false;
+async function upload() {
+  if (uploading) return; // the running loop also takes what was added meanwhile
+  uploading = true; state = "sending"; $("retry").hidden = true; draw();
+  try { for (let x; (x = records.find((y) => !y.sent)); x.sent = true) { const a = await fetch(UPLOAD, { method: "POST", body: JSON.stringify(x) }); if ((await a.text()).trim() !== "ok") throw new Error("not saved"); } state = "arrived"; $("byHand").hidden = true; }
+  catch (e) { console.error(e); state = "failed"; $("retry").hidden = $("byHand").hidden = false; }
+  uploading = false; draw();
+}
+$("retry").onclick = upload;
 
 function wavOf(pcm) {
   const b = new DataView(new ArrayBuffer(44 + pcm.length * 2)), s = (o, x) => [...x].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
@@ -175,17 +210,17 @@ function wavOf(pcm) {
   return b.buffer;
 }
 // One text file: phones may share text files but not zip files, and chat apps do not squeeze them like voice messages.
-const fileName = () => `hebrew-reading-${set}-${id}.txt`;
+const fileName = () => `hebrew-reading-${records[0].id}-${records.length}.txt`;
 const base64 = (buf) => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
 let made;
-const file = () => made ??= new File([JSON.stringify({ v: 1, id, set, name: $("name").value.trim(), mother: $("mother").value, agreed: true, at: new Date().toISOString(), device: navigator.userAgent,
-  items: items.map(({ n, text, said, kind, word, marks, seconds, wav }) => ({ n, text, said, kind, word, marks, seconds, wav: base64(wav) })) })], fileName(), { type: "text/plain" });
+const file = () => made ??= new File([JSON.stringify({ records })], fileName(), { type: "text/plain" });
+const tell = (x) => { state = x; draw(); }, allSent = () => records.forEach((x) => { x.sent = true; });
 $("share").onclick = async () => {
-  if (!navigator.canShare?.({ files: [file()] })) return say("endMsg", "noShare");
-  try { await navigator.share({ files: [file()] }); sent = true; say("endMsg"); } catch (e) { if (e.name !== "AbortError") say("endMsg", "noShare"); }
+  if (!navigator.canShare?.({ files: [file()] })) return tell("noShare");
+  try { await navigator.share({ files: [file()] }); allSent(); tell(""); } catch (e) { if (e.name !== "AbortError") tell("noShare"); }
 };
-$("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file()); a.download = fileName(); a.click(); sent = true; $("endMsg").style.color = "inherit"; say("endMsg", "saved"); };
-addEventListener("beforeunload", (e) => { if (!sent && items.some((x) => x.wav)) e.preventDefault(); });
+$("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file()); a.download = fileName(); a.click(); allSent(); tell("saved"); };
+addEventListener("beforeunload", (e) => { if (records.some((x) => !x.sent) || items.some((x) => x.wav)) e.preventDefault(); });
 draw();
 }
 </script>
