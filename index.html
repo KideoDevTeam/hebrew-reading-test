@@ -13,6 +13,7 @@ main{max-width:680px;min-height:100dvh;margin:0 auto;padding:20px 18px 28px;disp
 section{flex:1;display:flex;flex-direction:column;gap:16px}section[hidden]{display:none}
 h1{font-size:30px;line-height:1.2;margin:6px 0 0}p{margin:0}ul{margin:0;padding-inline-start:22px}li{margin:4px 0}
 .top span{white-space:nowrap}.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:14px}
+.better{border-inline-start:4px solid var(--main);padding-inline-start:12px;font-weight:600}
 .soft{color:var(--soft);font-size:15px}
 button,input,select{font:inherit}
 button{min-height:52px;padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
@@ -46,6 +47,7 @@ label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:
   <label class="f"><span data-t="name"></span><input type="text" id="name" maxlength="30" autocomplete="off"></label>
   <label class="f"><span data-t="mother"></span><select id="mother"><option value=""></option><option value="arabic"></option><option value="hebrew"></option><option value="other"></option></select></label>
   <label class="f"><span data-t="age"></span><select id="age"><option value=""></option><option value="child"></option><option value="adult"></option></select></label>
+  <p class="better" data-t="better"></p>
   <p class="soft" data-t="notice"></p>
   <p class="msg" id="startMsg" role="alert"></p>
   <button class="go" id="begin" data-t="begin"></button>
@@ -77,28 +79,28 @@ label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:
 <script>
 {
 const T = {
-  en: { title: "Hebrew reading test", intro: "We are checking who hears Hebrew reading best. You record 12 short sentences. It takes about 4 minutes, and you can stop whenever you want.",
+  en: { title: "Hebrew reading test", intro: "We are checking who hears Hebrew reading best. You record 12 short sentences. It takes about 4 minutes.", better: "The more you record, the better it is for the program. After the 12 sentences you can go on with more.",
     rule1: "Read exactly what is written, in your normal voice.", rule2: "Some sentences have a strange or wrong word. That is on purpose: read it as it is.", rule3: "Sit in a quiet place. If you slip, record the sentence again.", rule4: "If a child is reading, let them read alone, without correcting.",
     name: "Nickname (optional)", mother: "Mother tongue", age: "Who is reading?", child: "A child", adult: "An adult", arabic: "Arabic", hebrew: "Hebrew", otherLang: "Another language",
-    notice: "Each sentence is sent when you press Next, so what you read is kept even if you stop. The recordings are only for this test and are checked by Google, Microsoft and Langcraft. Children record with their parents' permission. To have a recording deleted, tell us.", begin: "Start", need: "Choose the mother tongue and who is reading.",
+    notice: "The recordings are sent to us as you read. They are only for this test and are checked by Google, Microsoft and Langcraft. Children record with their parents' permission. To have a recording deleted, tell us.", begin: "Start", need: "Choose the mother tongue and who is reading.",
     noMic: "The microphone is not working. Allow it for this page in the browser settings, and use Chrome or Safari.", item: (a, b) => `Sentence ${a} of ${b}`, hint: "Read the sentence as it is written", hintMark: "Read it as it is written, and watch the marked word",
     rec: "Record", stop: "Done", wait: "One second...", again: "Record again", next: "Next", broken: "This browser could not save the sound. Try Chrome or Safari, or another device.", short: "The recording is too short. Try again.", quiet: "The voice is too quiet. Move closer to the microphone and try again.",
     doneTitle: "All done, thank you!", doneText: "Does someone else want to read? Press Another person. When everyone is done, send the file once to the person who gave you the link. Do not close the page before you send it.",
     doneAuto: "Does someone else want to read? Press Another person.", sending: (a, b) => `Sending: ${a} of ${b} sentences. Do not close the page.`, enough: "That is enough for me", sent: (a, b) => `Sent: ${a} of ${b}`, goOn: "Continue reading", arrived: "The recordings arrived. There is nothing else to do.", failed: "Some recordings did not arrive. Check the internet and try again, or send the file yourself.", retry: "Try again",
     person: "Another person", more: "12 more sentences", share: "Send the file", save: "Save the file on this device", saved: "The file is saved. Send it to the person who gave you the link.", noShare: "Direct sending does not work here. Save the file, then send it." },
-  ar: { title: "اختبار القراءة بالعبري", intro: "بدنا نفحص مين بيسمع القراءة بالعبري أحسن. بتسجّل 12 جملة قصيرة، وبتاخذ حوالي 4 دقايق. بتقدر توقف وقت ما بدك.",
+  ar: { title: "اختبار القراءة بالعبري", intro: "بدنا نفحص مين بيسمع القراءة بالعبري أحسن. بتسجّل 12 جملة قصيرة، وبتاخذ حوالي 4 دقايق.", better: "كل ما تسجّل أكثر، بيكون أحسن للبرنامج. بعد الـ 12 جملة بتقدر تكمّل كمان.",
     rule1: "اقرأ اللي مكتوب قدامك بالزبط، بصوتك العادي.", rule2: "بعض الجمل فيها كلمة غريبة أو غلط. هذا مقصود، اقرأها زي ما هي.", rule3: "اقعد بمكان هادي. إذا غلطت، سجّل الجملة من جديد.", rule4: "إذا بيقرأ ولد، خلّيه يقرأ لحاله بدون ما تصحّحله.",
     name: "لقب (مش لازم)", mother: "اللغة الأم", age: "مين بيقرأ؟", child: "ولد أو بنت", adult: "شخص كبير", arabic: "عربي", hebrew: "عبري", otherLang: "لغة ثانية",
-    notice: "كل جملة بتنبعت لما تكبس التالي، فاللي قرأته بيوصل حتى لو وقفت. التسجيلات للاختبار بس، وبتنفحص عند Google وMicrosoft وLangcraft. الأولاد بيسجّلوا بموافقة أهلهم. إذا بدك نمسحها، احكيلنا.", begin: "ابدأ", need: "اختار اللغة ومين بيقرأ.",
+    notice: "التسجيلات بتوصلنا وإنت بتقرأ. هي للاختبار بس، وبتنفحص عند Google وMicrosoft وLangcraft. الأولاد بيسجّلوا بموافقة أهلهم. إذا بدك نمسحها، احكيلنا.", begin: "ابدأ", need: "اختار اللغة ومين بيقرأ.",
     noMic: "المايكروفون مش شغال. اسمح للصفحة تستعمله من إعدادات المتصفح، وافتحها بـ Chrome أو Safari.", item: (a, b) => `جملة ${a} من ${b}`, hint: "اقرأ الجملة زي ما هي مكتوبة", hintMark: "اقرأ زي ما هو مكتوب، وانتبه للكلمة المعلّمة",
     rec: "سجّل", stop: "خلصت", wait: "ثانية...", again: "سجّل من جديد", next: "التالي", broken: "الصوت ما انحفظ على هذا المتصفح. جرّب Chrome أو Safari، أو جهاز ثاني.", short: "التسجيل قصير كثير. جرّب كمان مرة.", quiet: "الصوت واطي كثير. قرّب من المايكروفون وجرّب كمان مرة.",
     doneTitle: "خلصنا، شكراً!", doneText: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني. لما تخلصوا كلكم، ابعت الملف مرة وحدة للشخص اللي بعتلك الرابط. لا تسكّر الصفحة قبل ما تبعته.",
     doneAuto: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني.", sending: (a, b) => `عم نبعت: ${a} من ${b} جملة. لا تسكّر الصفحة.`, enough: "بيكفي لهون", sent: (a, b) => `انبعت: ${a} من ${b}`, goOn: "كمّل القراءة", arrived: "وصلت التسجيلات. ما في إشي ثاني لازم تعمله.", failed: "في تسجيلات ما وصلت. افحص الإنترنت وجرّب كمان مرة، أو ابعت الملف بإيدك.", retry: "جرّب كمان مرة",
     person: "شخص ثاني", more: "كمّل 12 جملة كمان", share: "ابعت الملف", save: "نزّل الملف على الجهاز", saved: "نزل الملف. ابعته للشخص اللي بعتلك الرابط.", noShare: "هون ما بينفع الإرسال المباشر. نزّل الملف وابعته." },
-  he: { title: "מבחן קריאה בעברית", intro: "אנחנו בודקים מי שומע קריאה בעברית הכי טוב. מקליטים 12 משפטים קצרים, בערך 4 דקות. אפשר לעצור בכל רגע.",
+  he: { title: "מבחן קריאה בעברית", intro: "אנחנו בודקים מי שומע קריאה בעברית הכי טוב. מקליטים 12 משפטים קצרים, בערך 4 דקות.", better: "ככל שמקליטים יותר, זה טוב יותר לתוכנה. אחרי 12 המשפטים אפשר להמשיך לעוד.",
     rule1: "קראו בדיוק את מה שכתוב, בקול הרגיל שלכם.", rule2: "בחלק מהמשפטים יש מילה מוזרה או שגויה. זה בכוונה, קראו אותה כמו שהיא.", rule3: "שבו במקום שקט. טעיתם? הקליטו את המשפט שוב.", rule4: "אם ילד או ילדה קוראים, תנו להם לקרוא לבד בלי לתקן.",
     name: "כינוי (לא חובה)", mother: "שפת אם", age: "מי קורא?", child: "ילד או ילדה", adult: "מבוגר", arabic: "ערבית", hebrew: "עברית", otherLang: "שפה אחרת",
-    notice: "כל משפט נשלח בלחיצה על הבא, כך שמה שקראתם נשמר גם אם עוצרים. ההקלטות למבחן בלבד, ונבדקות אצל Google, Microsoft ו-Langcraft. ילדים מקליטים באישור ההורים. רוצים שנמחק? כתבו לנו.", begin: "התחלה", need: "בחרו שפה ומי קורא.",
+    notice: "ההקלטות נשלחות אלינו תוך כדי הקריאה. הן למבחן בלבד, ונבדקות אצל Google, Microsoft ו-Langcraft. ילדים מקליטים באישור ההורים. רוצים שנמחק? כתבו לנו.", begin: "התחלה", need: "בחרו שפה ומי קורא.",
     noMic: "המיקרופון לא פועל. אשרו לדף להשתמש בו בהגדרות הדפדפן, ופתחו אותו ב-Chrome או ב-Safari.", item: (a, b) => `משפט ${a} מתוך ${b}`, hint: "קראו את המשפט כמו שהוא כתוב", hintMark: "קראו כמו שכתוב, ושימו לב למילה המסומנת",
     rec: "הקלטה", stop: "סיימתי", wait: "רגע...", again: "להקליט שוב", next: "הבא", broken: "ההקלטה לא נשמרה בדפדפן הזה. נסו Chrome או Safari, או מכשיר אחר.", short: "ההקלטה קצרה מדי. נסו שוב.", quiet: "הקול חלש מדי. התקרבו למיקרופון ונסו שוב.",
     doneTitle: "סיימנו, תודה!", doneText: "עוד מישהו רוצה לקרוא? לחצו על אדם נוסף. כשכולם סיימו, שלחו את הקובץ פעם אחת למי ששלח לכם את הקישור. אל תסגרו את הדף לפני השליחה.",
@@ -149,7 +151,7 @@ function draw() {
   if (!$("read").hidden) {
     const x = items[at];
     const before = 12 * (round - 1), total = 12 * round; // the count goes on: 13 of 24
-    $("where").textContent = t.item(before + at + 1, total); $("bar").style.width = `${(100 * (before + at)) / total}%`; $("enough").hidden = !!recorder || busy || (round === 1 && !items.some((i) => i.seconds));
+    $("where").textContent = t.item(before + at + 1, total); $("bar").style.width = `${(100 * (before + at)) / total}%`; $("enough").hidden = !!recorder || busy || round === 1; // offered only after the first 12
     $("sentNow").textContent = all ? t.sent(went, all) : ""; $("hint").textContent = x.shown.some((s) => s.on) ? t.hintMark : t.hint;
     const line = document.createElement("div");
     x.shown.forEach((s, i) => { const e = document.createElement(s.on ? "mark" : "span"); e.textContent = s.w; line.append(i ? " " : "", e); });
