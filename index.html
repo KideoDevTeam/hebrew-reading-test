@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex">
 <title>Hebrew reading test</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131a);--ink:light-dark(#14181f,#eef1f6);--soft:light-dark(#566072,#a4aec0);--line:light-dark(#d8dde6,#2c3443);--main:light-dark(#0b57d0,#7fb0ff);--on:light-dark(#ffffff,#0a1222);--rec:light-dark(#c5221f,#ff8a80);--mark:light-dark(#ffe48a,#6a5200)}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#14181f;--soft:#566072;--line:#d8dde6;--main:#0b57d0;--on:#ffffff;--rec:#c5221f;--mark:#ffe48a}
+@media(prefers-color-scheme:dark){:root{--bg:#10131a;--ink:#eef1f6;--soft:#a4aec0;--line:#2c3443;--main:#7fb0ff;--on:#0a1222;--rec:#ff8a80;--mark:#6a5200}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
-main{max-width:680px;min-height:100dvh;margin:0 auto;padding:20px 18px 28px;display:flex;flex-direction:column}
-section{flex:1;display:flex;flex-direction:column;gap:16px}section[hidden]{display:none}
-h1{font-size:30px;line-height:1.2;margin:6px 0 0}p{margin:0}ul{margin:0;padding-inline-start:22px}li{margin:4px 0}
-.top span{white-space:nowrap}.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:14px}
+main{max-width:680px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:20px 18px 28px;display:flex;flex-direction:column}
+section{flex:1;display:flex;flex-direction:column}section[hidden]{display:none}
+h1{font-size:30px;line-height:1.2;margin:6px 0 0}p{margin:0}ul{margin:0;padding-inline-start:22px}li{margin:4px 0}section>*+*{margin-top:16px}
+.top span{white-space:nowrap}.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:14px}
 .better{border-inline-start:4px solid var(--main);padding-inline-start:12px;font-weight:600}
 .soft{color:var(--soft);font-size:15px}
 button,input,select{font:inherit}
@@ -20,13 +21,13 @@ button{min-height:52px;padding:10px 22px;border-radius:12px;border:1px solid var
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--main);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 .go{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}
-.small{min-height:44px;padding:6px 12px}.langs{display:flex;gap:6px;margin-inline-start:auto}.langs .on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.small{min-height:44px;padding:6px 12px}.langs{display:flex;margin-inline-start:auto}.langs button+button{margin-inline-start:6px}.langs .on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--main);width:0}
-.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
-.sent{display:flex;align-items:center;gap:12px}.sent[hidden]{display:none}.sent .bar{flex:1;height:14px;border-radius:7px}.sent .bar i{border-radius:7px;transition:width .5s}.sent.busy .bar{background:linear-gradient(90deg,var(--line) 30%,var(--soft) 50%,var(--line) 70%) 0 0/300% 100%;animation:go 1.6s linear infinite}@keyframes go{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){.sent.busy .bar{animation:none}}
-.sent b{min-width:52px;text-align:end;font-variant-numeric:tabular-nums}
-.he{flex:1;display:grid;place-content:center;text-align:center;direction:rtl;font:clamp(34px,9vw,52px)/1.75 "Times New Roman",David,serif;padding:12px 0}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between}
+.sent{display:flex;align-items:center}.sent[hidden]{display:none}.sent .bar{flex:1;height:14px;border-radius:7px}.sent .bar i{border-radius:7px;transition:width .5s}.sent.busy .bar{background:linear-gradient(90deg,var(--line) 30%,var(--soft) 50%,var(--line) 70%) 0 0/300% 100%;animation:go 1.6s linear infinite}@keyframes go{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){.sent.busy .bar{animation:none}}
+.sent b{min-width:52px;margin-inline-start:12px;text-align:end;font-variant-numeric:tabular-nums}
+.he{flex:1;display:grid;place-content:center;text-align:center;direction:rtl;font:38px/1.75 "Times New Roman",David,serif;font:clamp(34px,9vw,52px)/1.75 "Times New Roman",David,serif;padding:12px 0}
 .he mark{background:var(--mark);color:inherit;border-radius:8px;padding:0 6px}
 .mic{width:100%;min-height:76px;font-size:20px;font-weight:700}
 .mic.on{background:var(--rec);border-color:var(--rec);color:var(--on)}
@@ -83,7 +84,7 @@ const T = {
     rule1: "Read exactly what is written, in your normal voice.", rule2: "Some sentences have a strange or wrong word. That is on purpose: read it as it is.", rule3: "Sit in a quiet place. If you slip, record the sentence again.", rule4: "If a child is reading, let them read alone, without correcting.",
     name: "Nickname (optional)", mother: "Mother tongue", age: "Who is reading?", child: "A child", adult: "An adult", arabic: "Arabic", hebrew: "Hebrew", otherLang: "Another language",
     notice: "The recordings are sent to us as you read. They are only for this test and are checked by Google, Microsoft and Langcraft. Children record with their parents' permission. To have a recording deleted, tell us.", begin: "Start", need: "Choose the mother tongue and who is reading.",
-    noMic: "The microphone is not working. Allow it for this page in the browser settings, and use Chrome or Safari.", item: (a, b) => `Sentence ${a} of ${b}`, hint: "Read the sentence as it is written", hintMark: "Read it as it is written, and watch the marked word",
+    noMic: "The microphone is not working. Allow it for this page in the browser settings, and use Chrome. On an iPhone, use Safari.", item: (a, b) => `Sentence ${a} of ${b}`, hint: "Read the sentence as it is written", hintMark: "Read it as it is written, and watch the marked word",
     rec: "Record", stop: "Done", wait: "One second...", again: "Record again", next: "Next", broken: "This browser could not save the sound. Try Chrome or Safari, or another device.", short: "The recording is too short. Try again.", quiet: "The voice is too quiet. Move closer to the microphone and try again.",
     doneTitle: "All done, thank you!", doneText: "Does someone else want to read? Press Another person. When everyone is done, send the file once to the person who gave you the link. Do not close the page before you send it.",
     doneAuto: "Does someone else want to read? Press Another person.", sending: (a, b) => `Sending: ${a} of ${b} sentences. Do not close the page.`, enough: "That is enough for me", sent: (a, b) => `Sent: ${a} of ${b}`, goOn: "Continue reading", arrived: "The recordings arrived. There is nothing else to do.", failed: "Some recordings did not arrive. Check the internet and try again, or send the file yourself.", retry: "Try again",
@@ -92,7 +93,7 @@ const T = {
     rule1: "اقرأ اللي مكتوب قدامك بالزبط، بصوتك العادي.", rule2: "بعض الجمل فيها كلمة غريبة أو غلط. هذا مقصود، اقرأها زي ما هي.", rule3: "اقعد بمكان هادي. إذا غلطت، سجّل الجملة من جديد.", rule4: "إذا بيقرأ ولد، خلّيه يقرأ لحاله بدون ما تصحّحله.",
     name: "لقب (مش لازم)", mother: "اللغة الأم", age: "مين بيقرأ؟", child: "ولد أو بنت", adult: "شخص كبير", arabic: "عربي", hebrew: "عبري", otherLang: "لغة ثانية",
     notice: "التسجيلات بتوصلنا وإنت بتقرأ. هي للاختبار بس، وبتنفحص عند Google وMicrosoft وLangcraft. الأولاد بيسجّلوا بموافقة أهلهم. إذا بدك نمسحها، احكيلنا.", begin: "ابدأ", need: "اختار اللغة ومين بيقرأ.",
-    noMic: "المايكروفون مش شغال. اسمح للصفحة تستعمله من إعدادات المتصفح، وافتحها بـ Chrome أو Safari.", item: (a, b) => `جملة ${a} من ${b}`, hint: "اقرأ الجملة زي ما هي مكتوبة", hintMark: "اقرأ زي ما هو مكتوب، وانتبه للكلمة المعلّمة",
+    noMic: "المايكروفون مش شغال. اسمح للصفحة تستعمله من إعدادات المتصفح، وافتحها بـ Chrome. على الآيفون افتحها بـ Safari.", item: (a, b) => `جملة ${a} من ${b}`, hint: "اقرأ الجملة زي ما هي مكتوبة", hintMark: "اقرأ زي ما هو مكتوب، وانتبه للكلمة المعلّمة",
     rec: "سجّل", stop: "خلصت", wait: "ثانية...", again: "سجّل من جديد", next: "التالي", broken: "الصوت ما انحفظ على هذا المتصفح. جرّب Chrome أو Safari، أو جهاز ثاني.", short: "التسجيل قصير كثير. جرّب كمان مرة.", quiet: "الصوت واطي كثير. قرّب من المايكروفون وجرّب كمان مرة.",
     doneTitle: "خلصنا، شكراً!", doneText: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني. لما تخلصوا كلكم، ابعت الملف مرة وحدة للشخص اللي بعتلك الرابط. لا تسكّر الصفحة قبل ما تبعته.",
     doneAuto: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني.", sending: (a, b) => `عم نبعت: ${a} من ${b} جملة. لا تسكّر الصفحة.`, enough: "بيكفي لهون", sent: (a, b) => `انبعت: ${a} من ${b}`, goOn: "كمّل القراءة", arrived: "وصلت التسجيلات. ما في إشي ثاني لازم تعمله.", failed: "في تسجيلات ما وصلت. افحص الإنترنت وجرّب كمان مرة، أو ابعت الملف بإيدك.", retry: "جرّب كمان مرة",
@@ -101,7 +102,7 @@ const T = {
     rule1: "קראו בדיוק את מה שכתוב, בקול הרגיל שלכם.", rule2: "בחלק מהמשפטים יש מילה מוזרה או שגויה. זה בכוונה, קראו אותה כמו שהיא.", rule3: "שבו במקום שקט. טעיתם? הקליטו את המשפט שוב.", rule4: "אם ילד או ילדה קוראים, תנו להם לקרוא לבד בלי לתקן.",
     name: "כינוי (לא חובה)", mother: "שפת אם", age: "מי קורא?", child: "ילד או ילדה", adult: "מבוגר", arabic: "ערבית", hebrew: "עברית", otherLang: "שפה אחרת",
     notice: "ההקלטות נשלחות אלינו תוך כדי הקריאה. הן למבחן בלבד, ונבדקות אצל Google, Microsoft ו-Langcraft. ילדים מקליטים באישור ההורים. רוצים שנמחק? כתבו לנו.", begin: "התחלה", need: "בחרו שפה ומי קורא.",
-    noMic: "המיקרופון לא פועל. אשרו לדף להשתמש בו בהגדרות הדפדפן, ופתחו אותו ב-Chrome או ב-Safari.", item: (a, b) => `משפט ${a} מתוך ${b}`, hint: "קראו את המשפט כמו שהוא כתוב", hintMark: "קראו כמו שכתוב, ושימו לב למילה המסומנת",
+    noMic: "המיקרופון לא פועל. אשרו לדף להשתמש בו בהגדרות הדפדפן, ופתחו אותו ב-Chrome. באייפון פתחו ב-Safari.", item: (a, b) => `משפט ${a} מתוך ${b}`, hint: "קראו את המשפט כמו שהוא כתוב", hintMark: "קראו כמו שכתוב, ושימו לב למילה המסומנת",
     rec: "הקלטה", stop: "סיימתי", wait: "רגע...", again: "להקליט שוב", next: "הבא", broken: "ההקלטה לא נשמרה בדפדפן הזה. נסו Chrome או Safari, או מכשיר אחר.", short: "ההקלטה קצרה מדי. נסו שוב.", quiet: "הקול חלש מדי. התקרבו למיקרופון ונסו שוב.",
     doneTitle: "סיימנו, תודה!", doneText: "עוד מישהו רוצה לקרוא? לחצו על אדם נוסף. כשכולם סיימו, שלחו את הקובץ פעם אחת למי ששלח לכם את הקישור. אל תסגרו את הדף לפני השליחה.",
     doneAuto: "עוד מישהו רוצה לקרוא? לחצו על אדם נוסף.", sending: (a, b) => `נשלחו ${a} מתוך ${b} משפטים. אל תסגרו את הדף.`, enough: "מספיק לי", sent: (a, b) => `נשלחו: ${a} מתוך ${b}`, goOn: "להמשיך לקרוא", arrived: "ההקלטות הגיעו. אין צורך לעשות דבר נוסף.", failed: "חלק מההקלטות לא הגיעו. בדקו את האינטרנט ונסו שוב, או שלחו את הקובץ בעצמכם.", retry: "לנסות שוב",
@@ -155,7 +156,7 @@ function draw() {
     $("sentNow").textContent = all ? t.sent(went, all) : ""; $("hint").textContent = x.shown.some((s) => s.on) ? t.hintMark : t.hint;
     const line = document.createElement("div");
     x.shown.forEach((s, i) => { const e = document.createElement(s.on ? "mark" : "span"); e.textContent = s.w; line.append(i ? " " : "", e); });
-    $("text").replaceChildren(line);
+    $("text").textContent = ""; $("text").append(line);
   } else $("where").textContent = "";
   $("mic").textContent = busy ? t.wait : recorder ? t.stop : t.rec;
 }
@@ -164,14 +165,15 @@ const show = (name) => { for (const s of ["start", "read", "end"]) $(s).hidden =
 const say = (where, key) => { $(where).textContent = key ? T[lang][key] : ""; };
 
 // The microphone stays open between people; it is asked for again only if the phone closed it.
-let meterTimer;
+let meterTimer, source;
 async function openMic() {
-  if (stream?.getTracks()[0].readyState === "live") { await ctx.resume(); return true; }
+  if (stream && stream.getTracks()[0].readyState === "live") { ctx.resume(); return true; }
   try {
     // The phone's noise filter can swallow quiet sounds, so it stays off.
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
-    ctx ??= new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
-    const meter = ctx.createAnalyser(), v = new Uint8Array(meter.fftSize); ctx.createMediaStreamSource(stream).connect(meter);
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume(); // not awaited: old iPhones may never answer
+    const meter = ctx.createAnalyser(), v = new Uint8Array(meter.fftSize); source = ctx.createMediaStreamSource(stream); source.connect(meter);
     clearInterval(meterTimer); meterTimer = setInterval(() => { meter.getByteTimeDomainData(v); $("level").style.width = recorder ? `${Math.min(100, Math.max(...v.map((x) => Math.abs(x - 128))) * 1.6)}%` : "0"; }, 80);
     return true;
   } catch (e) { console.error(e); return false; }
@@ -184,18 +186,50 @@ $("begin").onclick = async () => {
 
 function openItem() { $("play").hidden = $("after").hidden = true; $("mic").hidden = false; say("msg"); show("read"); }
 const type = () => ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((x) => MediaRecorder.isTypeSupported(x));
-$("mic").onclick = () => {
-  if (busy) return;
-  if (recorder) { busy = true; $("mic").classList.remove("on"); const r = recorder; recorder = null; draw(); setTimeout(() => r.stop(), 500); return; } // a little silence, so the last sound is not cut
+// Records until stop(), then gives the sound at 16000 samples a second, or null if it failed.
+function newRecorder(done) {
+  if (!window.MediaRecorder || !window.AudioContext || !window.OfflineAudioContext) { // iPhones before iOS 14.5: take the sound straight from the microphone
+    const parts = [], tap = ctx.createScriptProcessor(4096, 1, 1);
+    tap.onaudioprocess = (e) => parts.push(e.inputBuffer.getChannelData(0).slice());
+    source.connect(tap); tap.connect(ctx.destination);
+    return { stop() {
+      tap.onaudioprocess = null; source.disconnect(tap); tap.disconnect();
+      const all = new Float32Array(parts.length * 4096); parts.forEach((x, i) => all.set(x, i * 4096));
+      done(to16k(all, ctx.sampleRate));
+    } };
+  }
   const bits = [], r = new MediaRecorder(stream, { mimeType: type(), audioBitsPerSecond: 128000 });
   r.ondataavailable = (e) => bits.push(e.data);
   r.onstop = async () => {
-    let wav = null, seconds = 0, peak = 0;
+    let pcm = null;
     try {
       const sound = await ctx.decodeAudioData(await new Blob(bits, { type: r.mimeType }).arrayBuffer());
       const off = new OfflineAudioContext(1, Math.ceil(sound.duration * 16000), 16000), src = off.createBufferSource(); src.buffer = sound; src.connect(off.destination); src.start();
-      const pcm = (await off.startRendering()).getChannelData(0); seconds = pcm.length / 16000; const loud = pcm.map(Math.abs).sort(); peak = loud[Math.floor(loud.length * 0.95)]; wav = wavOf(pcm);
+      pcm = (await off.startRendering()).getChannelData(0);
     } catch (e) { console.error(e); }
+    done(pcm);
+  };
+  r.start(); return r;
+}
+// Changes the rate with a windowed sinc filter, so high sounds do not fold back as noise.
+function to16k(v, rate) {
+  const step = rate / 16000, wide = Math.max(step, 1), half = 16 * wide, out = new Float32Array(Math.floor(v.length / step));
+  for (let i = 0; i < out.length; i++) {
+    const c = i * step; let sum = 0, gain = 0;
+    for (let k = Math.max(0, Math.ceil(c - half)), end = Math.min(v.length - 1, Math.floor(c + half)); k <= end; k++) {
+      const x = (Math.PI * (k - c)) / wide, w = (x ? Math.sin(x) / x : 1) * (0.5 + 0.5 * Math.cos(x / 16)); sum += v[k] * w; gain += w;
+    }
+    out[i] = sum / gain;
+  }
+  return out;
+}
+$("mic").onclick = () => {
+  if (busy) return;
+  ctx.resume(); // the phone may have paused it after a call or a locked screen
+  if (recorder) { busy = true; $("mic").classList.remove("on"); const r = recorder; recorder = null; draw(); setTimeout(() => r.stop(), 500); return; } // a little silence, so the last sound is not cut
+  const r = newRecorder((pcm) => {
+    let wav = null, seconds = 0, peak = 0;
+    if (pcm && pcm.length) { seconds = pcm.length / 16000; const loud = pcm.map(Math.abs).sort(); peak = loud[Math.floor(loud.length * 0.95)]; wav = wavOf(pcm); }
     busy = false; draw();
     if (!wav) return say("msg", "broken");
     if (seconds < 1.2) return say("msg", "short");
@@ -203,8 +237,8 @@ $("mic").onclick = () => {
     items[at].wav = wav; items[at].seconds = +seconds.toFixed(2);
     URL.revokeObjectURL($("play").src); $("play").src = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
     say("msg"); $("play").hidden = $("after").hidden = false; $("mic").hidden = true; draw();
-  };
-  recorder = r; r.start(); $("mic").classList.add("on"); say("msg"); draw();
+  });
+  recorder = r; $("mic").classList.add("on"); say("msg"); draw();
 };
 $("again").onclick = () => { items[at].wav = null; items[at].seconds = 0; openItem(); };
 // Every sentence goes out as soon as the reader moves on, so nothing is lost if they stop in the middle.
@@ -212,7 +246,7 @@ function keep() {
   const { n, text, said, kind, word, seconds, wav } = items[at++]; items[at - 1].wav = null;
   records.push({ v: 4, person, round, set, name: $("name").value.trim(), mother: $("mother").value, age: $("age").value, at: new Date().toISOString(), device: navigator.userAgent, n, text, said, kind, word, seconds, wav: base64(wav) });
 }
-$("next").onclick = () => { if (!items[at]?.wav) return; $("play").pause(); keep(); if (at === items.length) return finish(); openItem(); if (UPLOAD) upload(); };
+$("next").onclick = () => { if (!items[at] || !items[at].wav) return; $("play").pause(); keep(); if (at === items.length) return finish(); openItem(); if (UPLOAD) upload(); };
 $("enough").onclick = () => { $("play").pause(); if (items[at].wav) keep(); finish(); };
 function finish() {
   state = ""; $("more").hidden = at >= items.length && round >= 3; $("fileName").textContent = fileName(); $("byHand").hidden = !!UPLOAD; $("retry").hidden = true; show("end"); if (UPLOAD) upload();
@@ -220,8 +254,10 @@ function finish() {
 $("more").onclick = async () => { if (!(await openMic())) return tell("noMic"); if (at >= items.length) newRound(true); openItem(); };
 $("person").onclick = () => { $("name").value = $("age").value = ""; say("startMsg"); show("start"); };
 async function send(x, tries = 2) {
-  try { const a = await fetch(UPLOAD, { method: "POST", body: JSON.stringify(x), signal: AbortSignal.timeout?.(150000) }); if ((await a.text()).trim() !== "ok") throw new Error("not saved"); }
+  const limit = new AbortController(), timer = setTimeout(() => limit.abort(), 150000);
+  try { const a = await fetch(UPLOAD, { method: "POST", body: JSON.stringify(x), signal: limit.signal }); if ((await a.text()).trim() !== "ok") throw new Error("not saved"); }
   catch (e) { if (tries < 2 || !navigator.onLine) throw e; await new Promise((ok) => setTimeout(ok, 2000)); return send(x, tries - 1); }
+  finally { clearTimeout(timer); }
 }
 let uploading = false;
 // This person's sentences, and any that still wait from the person before.
@@ -247,13 +283,17 @@ const base64 = (buf) => { const b = new Uint8Array(buf); let s = ""; for (let i 
 const file = () => new File([JSON.stringify({ records: records.filter((x) => x.wav) })], fileName(), { type: "text/plain" }); // only what the upload could not bring
 const tell = (x) => { state = x; draw(); }, allSent = () => records.forEach((x) => { x.sent = true; });
 $("share").onclick = async () => {
-  if (!navigator.canShare?.({ files: [file()] })) return tell("noShare");
+  if (!navigator.canShare || !navigator.canShare({ files: [file()] })) return tell("noShare");
   try { await navigator.share({ files: [file()] }); allSent(); tell(""); } catch (e) { if (e.name !== "AbortError") tell("noShare"); }
 };
 $("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file()); a.download = fileName(); a.click(); allSent(); tell("saved"); };
 addEventListener("beforeunload", (e) => { if (records.some((x) => !x.sent) || items.some((x) => x.wav)) e.preventDefault(); });
 draw();
 }
+</script>
+<script>
+// If the page's code could not run at all, say so instead of showing an empty page.
+(function () { var h = document.querySelector("h1"); if (!h.textContent) h.textContent = "This phone's browser is too old for this page. Please try another phone or a computer. / متصفح هذا الجهاز قديم، جرّب جهاز ثاني / הדפדפן ישן מדי, נסו מכשיר אחר"; })();
 </script>
 </body>
 </html>
