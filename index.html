@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>اختبار القراءة بالعبري</title>
+<title>Hebrew reading test</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131a);--ink:light-dark(#14181f,#eef1f6);--soft:light-dark(#566072,#a4aec0);--line:light-dark(#d8dde6,#2c3443);--main:light-dark(#0b57d0,#7fb0ff);--on:light-dark(#ffffff,#0a1222);--rec:light-dark(#c5221f,#ff8a80);--mark:light-dark(#ffe48a,#6a5200)}
 *{box-sizing:border-box;min-width:0}
@@ -12,14 +12,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",Tah
 main{max-width:680px;min-height:100dvh;margin:0 auto;padding:20px 18px 28px;display:flex;flex-direction:column}
 section{flex:1;display:flex;flex-direction:column;gap:16px}section[hidden]{display:none}
 h1{font-size:30px;line-height:1.2;margin:6px 0 0}p{margin:0}ul{margin:0;padding-inline-start:22px}li{margin:4px 0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:14px}
+.top span{white-space:nowrap}.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:14px}
 .soft{color:var(--soft);font-size:15px}
 button,input,select{font:inherit}
 button{min-height:52px;padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--main);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 .go{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}
-.small{min-height:44px;padding:6px 14px}
+.small{min-height:44px;padding:6px 12px}.langs{display:flex;gap:6px;margin-inline-start:auto}.langs .on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--main);width:0}
 .he{flex:1;display:grid;place-content:center;text-align:center;direction:rtl;font:clamp(34px,9vw,52px)/1.75 "Times New Roman",David,serif;padding:12px 0}
@@ -34,7 +34,7 @@ label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:
 </head>
 <body>
 <main>
-<div class="top"><span class="soft" id="where"></span><button class="small" id="lang">עברית</button></div>
+<div class="top"><span class="soft" id="where"></span><div class="langs" id="langs"><button class="small" data-lang="en" lang="en">English</button><button class="small" data-lang="ar" lang="ar">عربي</button><button class="small" data-lang="he" lang="he">עברית</button></div></div>
 
 <section id="start">
   <h1 data-t="title"></h1>
@@ -72,7 +72,16 @@ label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:
 <script>
 {
 const T = {
-  ar: { other: "עברית", title: "اختبار القراءة بالعبري", intro: "بدنا نفحص مين بيسمع القراءة بالعبري أحسن. بتسجّل 12 جملة قصيرة، وبتاخذ حوالي 4 دقايق.",
+  en: { title: "Hebrew reading test", intro: "We are checking who hears Hebrew reading best. You record 12 short sentences. It takes about 4 minutes.",
+    rule1: "Read exactly what is written, in your normal voice.", rule2: "Some sentences have a strange or wrong word. That is on purpose: read it as it is.", rule3: "Sit in a quiet place. If you slip, record the sentence again.", rule4: "If a child is reading, let them read alone, without correcting.",
+    name: "Nickname (optional)", mother: "Mother tongue", age: "Who is reading?", child: "A child", adult: "An adult", arabic: "Arabic", hebrew: "Hebrew", otherLang: "Another language",
+    notice: "The recordings are only for this test and are checked by Google, Microsoft and Langcraft. Children record with their parents' permission. To have a recording deleted, tell us.", begin: "Start", need: "Choose the mother tongue and who is reading.",
+    noMic: "The microphone is not working. Allow it for this page in the browser settings, and use Chrome or Safari.", item: (a, b) => `Sentence ${a} of ${b}`, hint: "Read the sentence as it is written", hintMark: "Read it as it is written, and watch the marked word",
+    rec: "Record", stop: "Done", wait: "One second...", again: "Record again", next: "Next", broken: "This browser could not save the sound. Try Chrome or Safari, or another device.", short: "The recording is too short. Try again.", quiet: "The voice is too quiet. Move closer to the microphone and try again.",
+    doneTitle: "All done, thank you!", doneText: "Does someone else want to read? Press Another person. When everyone is done, send the file once to the person who gave you the link. Do not close the page before you send it.",
+    doneAuto: "Does someone else want to read? Press Another person.", sending: "Sending the recordings. Do not close the page...", arrived: "The recordings arrived. There is nothing else to do.", failed: "The recordings did not arrive. Check the internet and try again, or send the file yourself.", retry: "Try again",
+    person: "Another person", more: "12 more sentences", share: "Send the file", save: "Save the file on this device", saved: "The file is saved. Send it to the person who gave you the link.", noShare: "Direct sending does not work here. Save the file, then send it." },
+  ar: { title: "اختبار القراءة بالعبري", intro: "بدنا نفحص مين بيسمع القراءة بالعبري أحسن. بتسجّل 12 جملة قصيرة، وبتاخذ حوالي 4 دقايق.",
     rule1: "اقرأ اللي مكتوب قدامك بالزبط، بصوتك العادي.", rule2: "بعض الجمل فيها كلمة غريبة أو غلط. هذا مقصود، اقرأها زي ما هي.", rule3: "اقعد بمكان هادي. إذا غلطت، سجّل الجملة من جديد.", rule4: "إذا بيقرأ ولد، خلّيه يقرأ لحاله بدون ما تصحّحله.",
     name: "لقب (مش لازم)", mother: "اللغة الأم", age: "مين بيقرأ؟", child: "ولد أو بنت", adult: "شخص كبير", arabic: "عربي", hebrew: "عبري", otherLang: "لغة ثانية",
     notice: "التسجيلات للاختبار بس، وبتنفحص عند Google وMicrosoft وLangcraft. الأولاد بيسجّلوا بموافقة أهلهم. إذا بدك نمسحها، احكيلنا.", begin: "ابدأ", need: "اختار اللغة ومين بيقرأ.",
@@ -81,7 +90,7 @@ const T = {
     doneTitle: "خلصنا، شكراً!", doneText: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني. لما تخلصوا كلكم، ابعت الملف مرة وحدة للشخص اللي بعتلك الرابط. لا تسكّر الصفحة قبل ما تبعته.",
     doneAuto: "في كمان حدا بده يقرأ؟ اكبس على شخص ثاني.", sending: "التسجيلات عم تنبعت. لا تسكّر الصفحة...", arrived: "وصلت التسجيلات. ما في إشي ثاني لازم تعمله.", failed: "التسجيلات ما وصلت. افحص الإنترنت وجرّب كمان مرة، أو ابعت الملف بإيدك.", retry: "جرّب كمان مرة",
     person: "شخص ثاني", more: "كمّل 12 جملة كمان", share: "ابعت الملف", save: "نزّل الملف على الجهاز", saved: "نزل الملف. ابعته للشخص اللي بعتلك الرابط.", noShare: "هون ما بينفع الإرسال المباشر. نزّل الملف وابعته." },
-  he: { other: "عربي", title: "מבחן קריאה בעברית", intro: "אנחנו בודקים מי שומע קריאה בעברית הכי טוב. מקליטים 12 משפטים קצרים, בערך 4 דקות.",
+  he: { title: "מבחן קריאה בעברית", intro: "אנחנו בודקים מי שומע קריאה בעברית הכי טוב. מקליטים 12 משפטים קצרים, בערך 4 דקות.",
     rule1: "קראו בדיוק את מה שכתוב, בקול הרגיל שלכם.", rule2: "בחלק מהמשפטים יש מילה מוזרה או שגויה. זה בכוונה, קראו אותה כמו שהיא.", rule3: "שבו במקום שקט. טעיתם? הקליטו את המשפט שוב.", rule4: "אם ילד או ילדה קוראים, תנו להם לקרוא לבד בלי לתקן.",
     name: "כינוי (לא חובה)", mother: "שפת אם", age: "מי קורא?", child: "ילד או ילדה", adult: "מבוגר", arabic: "ערבית", hebrew: "עברית", otherLang: "שפה אחרת",
     notice: "ההקלטות למבחן בלבד, ונבדקות אצל Google, Microsoft ו-Langcraft. ילדים מקליטים באישור ההורים. רוצים שנמחק? כתבו לנו.", begin: "התחלה", need: "בחרו שפה ומי קורא.",
@@ -106,9 +115,10 @@ const S = [
   ["רוֹנִי שָׁאַל שְׁאֵלָה קָשָׁה בַּשִּׁעוּר הַיּוֹם.", "", ["r", 2], ["n", 4, "קָשֶׁה"]],
   ["אחרי הצהריים שיחקנו כדורגל עם החברים בפארק.", ["w", 4, "כדורסל"], "", ["r", 3]],
 ];
-const UPLOAD = ""; // address of team_upload.gs once it is deployed; empty = people send the file themselves
+const UPLOAD = "https://script.google.com/macros/s/AKfycbw4vf9YRebsNOhZ6Rhzv738V4ncmPtdPwwIyJsGK_g5ny6-AD0KSg4_UA860OwKSOH3/exec"; // team_upload.gs; empty = people send the file themselves
 const $ = (id) => document.getElementById(id), newId = () => Array.from(crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, "0")).join("");
-let lang = "ar", at = 0, ctx, stream, recorder, busy = false, items = [], set, id, person, round, turn = 0, state = "";
+const asksFor = new URLSearchParams(location.search).get("lang");
+let lang = T[asksFor] ? asksFor : "en", at = 0, ctx, stream, recorder, busy = false, items = [], set, id, person, round, turn = 0, state = "";
 const records = [], asked = location.hash.slice(1).toUpperCase(), first = asked.length === 1 && "ABC".includes(asked) ? "ABC".indexOf(asked) : Math.floor(Math.random() * 3);
 // Every round shows the next set, so one person's three rounds are all different.
 function newRound(samePerson) {
@@ -123,7 +133,8 @@ function newRound(samePerson) {
 
 function draw() {
   const t = T[lang];
-  document.documentElement.lang = lang; document.title = t.title; $("lang").textContent = t.other; $("lang").lang = lang === "ar" ? "he" : "ar";
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl"; document.title = t.title;
+  for (const b of document.querySelectorAll("[data-lang]")) { b.classList.toggle("on", b.dataset.lang === lang); b.setAttribute("aria-pressed", b.dataset.lang === lang); }
   for (const e of document.querySelectorAll("[data-t]")) e.textContent = t[e.dataset.t];
   const o = $("mother").options; o[1].textContent = t.arabic; o[2].textContent = t.hebrew; o[3].textContent = t.otherLang;
   const g = $("age").options; g[1].textContent = t.child; g[2].textContent = t.adult;
@@ -138,7 +149,7 @@ function draw() {
   } else $("where").textContent = "";
   $("mic").textContent = busy ? t.wait : recorder ? t.stop : t.rec;
 }
-$("lang").onclick = () => { lang = lang === "ar" ? "he" : "ar"; draw(); };
+$("langs").onclick = (e) => { const x = e.target.dataset.lang; if (!x) return; lang = x; history.replaceState(null, "", `?lang=${x}${location.hash}`); draw(); };
 const show = (name) => { for (const s of ["start", "read", "end"]) $(s).hidden = s !== name; draw(); scrollTo(0, 0); };
 const say = (where, key) => { $(where).textContent = key ? T[lang][key] : ""; };
 
