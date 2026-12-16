@@ -22,7 +22,8 @@ button:disabled{opacity:.45;cursor:default}
 .small{min-height:44px;padding:6px 12px}.langs{display:flex;gap:6px;margin-inline-start:auto}.langs .on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 label.f{display:grid;gap:6px;font-weight:600}input[type=text],select{min-height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--main);width:0}
-.sent{display:flex;align-items:center;gap:12px}.sent[hidden]{display:none}.sent .bar{flex:1;height:14px;border-radius:7px}.sent .bar i{border-radius:7px;transition:width .5s}.sent b{min-width:52px;text-align:end;font-variant-numeric:tabular-nums}
+.sent{display:flex;align-items:center;gap:12px}.sent[hidden]{display:none}.sent .bar{flex:1;height:14px;border-radius:7px}.sent .bar i{border-radius:7px;transition:width .5s}.sent.busy .bar{background:linear-gradient(90deg,var(--line) 30%,var(--soft) 50%,var(--line) 70%) 0 0/300% 100%;animation:go 1.6s linear infinite}@keyframes go{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){.sent.busy .bar{animation:none}}
+.sent b{min-width:52px;text-align:end;font-variant-numeric:tabular-nums}
 .he{flex:1;display:grid;place-content:center;text-align:center;direction:rtl;font:clamp(34px,9vw,52px)/1.75 "Times New Roman",David,serif;padding:12px 0}
 .he mark{background:var(--mark);color:inherit;border-radius:8px;padding:0 6px}
 .mic{width:100%;min-height:76px;font-size:20px;font-weight:700}
@@ -142,7 +143,7 @@ function draw() {
   const o = $("mother").options; o[1].textContent = t.arabic; o[2].textContent = t.hebrew; o[3].textContent = t.otherLang;
   const g = $("age").options; g[1].textContent = t.child; g[2].textContent = t.adult;
   $("doneText").textContent = UPLOAD ? t.doneAuto : t.doneText; const [went, all] = progress(), pct = `${all ? Math.round((100 * went) / all) : 100}%`;
-  $("sent").hidden = !["sending", "failed"].includes(state) && !(state === "arrived" && all); $("sentBar").style.width = $("sentPct").textContent = pct;
+  $("sent").hidden = !["sending", "failed"].includes(state) && !(state === "arrived" && all); $("sent").classList.toggle("busy", state === "sending"); $("sentBar").style.width = $("sentPct").textContent = pct;
   $("more").textContent = at < items.length ? t.goOn : t.more; $("endMsg").textContent = state === "sending" ? t.sending(went, all) : t[state] || ""; $("endMsg").style.color = ["arrived", "saved", "sending"].includes(state) ? "inherit" : "";
   if (!$("read").hidden) {
     const x = items[at];
@@ -178,7 +179,7 @@ $("begin").onclick = async () => {
   say("startMsg"); newRound(false); openItem();
 };
 
-function openItem() { $("play").hidden = $("after").hidden = true; $("mic").hidden = false; say("msg"); show("read"); }
+function openItem() { $("play").hidden = $("after").hidden = true; $("mic").hidden = false; say("msg"); show("read"); wake(); }
 const type = () => ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((x) => MediaRecorder.isTypeSupported(x));
 $("mic").onclick = () => {
   if (busy) return;
@@ -214,6 +215,13 @@ function finish() {
 }
 $("more").onclick = async () => { if (!(await openMic())) return tell("noMic"); if (at >= items.length) newRound(true); openItem(); };
 $("person").onclick = () => { $("name").value = $("age").value = ""; say("startMsg"); show("start"); };
+// Google's first save sometimes took over a minute (cause not known); this call while people read may take that wait instead. No data is sent.
+let woke = 0;
+const wake = () => { if (!UPLOAD || Date.now() - woke < 100000) return; woke = Date.now(); fetch(UPLOAD, { method: "POST", body: '{"wake":1}' }).catch(() => {}); };
+async function send(x, tries = 2) {
+  try { const a = await fetch(UPLOAD, { method: "POST", body: JSON.stringify(x), signal: AbortSignal.timeout?.(150000) }); if ((await a.text()).trim() !== "ok") throw new Error("not saved"); }
+  catch (e) { if (tries < 2 || !navigator.onLine) throw e; await new Promise((ok) => setTimeout(ok, 2000)); return send(x, tries - 1); }
+}
 let uploading = false, earlier = 0; // sentences that had arrived before this sending
 const count = (list) => list.reduce((n, x) => n + x.items.length, 0);
 function progress() { return [count(records.filter((x) => x.sent)) - earlier, count(records) - earlier]; }
@@ -221,7 +229,7 @@ async function upload() {
   if (uploading) { state = "sending"; return draw(); } // the running loop also takes what was added meanwhile
   if (state !== "failed") earlier = count(records.filter((x) => x.sent));
   uploading = true; state = "sending"; $("retry").hidden = true; draw();
-  try { for (let x; (x = records.find((y) => !y.sent)); ) { const a = await fetch(UPLOAD, { method: "POST", body: JSON.stringify(x) }); if ((await a.text()).trim() !== "ok") throw new Error("not saved"); x.sent = true; draw(); } state = "arrived"; $("byHand").hidden = true; }
+  try { for (let x; (x = records.find((y) => !y.sent)); ) { await send(x); x.sent = true; draw(); } state = "arrived"; $("byHand").hidden = true; }
   catch (e) { console.error(e); state = "failed"; $("retry").hidden = $("byHand").hidden = false; }
   uploading = false; draw();
 }
@@ -245,7 +253,7 @@ $("share").onclick = async () => {
 };
 $("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file()); a.download = fileName(); a.click(); allSent(); tell("saved"); };
 addEventListener("beforeunload", (e) => { if (records.some((x) => !x.sent) || items.some((x) => x.wav)) e.preventDefault(); });
-draw();
+draw(); wake();
 }
 </script>
 </body>
